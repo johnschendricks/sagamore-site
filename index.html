@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sagamore Advisory Group</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0C0E13;--ink-2:#10141C;--ink-3:#161B24;
+    --line:rgba(231,225,213,0.10);--line-strong:rgba(231,225,213,0.20);
+    --paper:#ECE7DD;--text:#C5C7CD;--muted:#868A93;
+    --brass:#BFA06A;--brass-bright:#D8BD86;
+    --serif:'Newsreader',Georgia,serif;
+    --sans:'Hanken Grotesk',system-ui,sans-serif;
+    --mono:'Spline Sans Mono',ui-monospace,monospace;
+    --maxw:1180px;--gutter:clamp(20px,5vw,64px);--section-y:clamp(72px,10vw,140px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--ink);color:var(--text);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  ::selection{background:var(--brass);color:var(--ink)}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  :focus-visible{outline:2px solid var(--brass-bright);outline-offset:3px;border-radius:2px}
+
+  .atmos{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .atmos::before{content:"";position:absolute;inset:0;
+    background:radial-gradient(900px 600px at 78% -5%,rgba(191,160,106,0.10),transparent 60%),radial-gradient(700px 700px at 12% 110%,rgba(120,140,180,0.06),transparent 55%)}
+  .atmos::after{content:"";position:absolute;inset:0;opacity:.5;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;
+    -webkit-mask-image:radial-gradient(ellipse at 50% 24%,#000 8%,transparent 70%);mask-image:radial-gradient(ellipse at 50% 24%,#000 8%,transparent 70%)}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding-inline:var(--gutter);position:relative;z-index:1}
+
+  .eyebrow{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--brass);display:inline-flex;align-items:center;gap:12px}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--brass);opacity:.7}
+
+  /* NAV */
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(8px);background:linear-gradient(var(--ink),rgba(12,14,19,0.72));border-bottom:1px solid transparent;transition:border-color .4s,background .4s}
+  header.scrolled{border-bottom-color:var(--line);background:rgba(12,14,19,0.9)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:74px}
+  .brand{display:flex;flex-direction:column;line-height:1;text-align:left}
+  .brand b{font-family:var(--sans);font-weight:600;font-size:17px;letter-spacing:.34em;color:var(--paper)}
+  .brand span{font-family:var(--mono);font-size:9.5px;letter-spacing:.34em;color:var(--muted);margin-top:5px}
+  .navlinks{display:flex;align-items:center;gap:40px}
+  .navlinks button{font-size:14px;color:var(--text);letter-spacing:.01em;position:relative;padding:4px 0}
+  .navlinks button::after{content:"";position:absolute;left:0;bottom:-2px;width:0;height:1px;background:var(--brass);transition:width .35s ease}
+  .navlinks button:hover{color:var(--paper)}
+  .navlinks button:hover::after,.navlinks button.active::after{width:100%}
+  .navlinks button.active{color:var(--paper)}
+  .nav-cta{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--paper);border:1px solid var(--line-strong);padding:11px 20px;border-radius:1px;transition:border-color .35s,color .35s}
+  .nav-cta:hover{border-color:var(--brass);color:var(--brass-bright)}
+
+  /* PAGES */
+  .page{display:none}
+  .page.active{display:block}
+
+  /* HERO */
+  .hero{padding-top:clamp(64px,12vw,140px);padding-bottom:var(--section-y);position:relative}
+  .hero .eyebrow{margin-bottom:34px}
+  .hero h1{font-family:var(--serif);font-weight:500;color:var(--paper);font-size:clamp(40px,6.3vw,84px);line-height:1.03;letter-spacing:-0.015em;max-width:16ch;font-optical-sizing:auto}
+  .hero h1 em{font-style:italic;color:var(--brass-bright);font-weight:400}
+  .hero p.lede{margin-top:34px;max-width:60ch;font-size:clamp(17px,1.7vw,20px);color:var(--text);line-height:1.65}
+  .hero-actions{margin-top:46px;display:flex;align-items:center;gap:30px;flex-wrap:wrap}
+  .btn{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;background:var(--brass);color:var(--ink);padding:16px 30px;border-radius:1px;font-weight:500;display:inline-block;transition:transform .3s ease,background .3s ease}
+  .btn:hover{background:var(--brass-bright);transform:translateY(-2px)}
+  .link-arrow{font-size:14px;color:var(--text);display:inline-flex;align-items:center;gap:9px;transition:color .3s,gap .3s}
+  .link-arrow:hover{color:var(--brass-bright);gap:14px}
+
+  /* page header (interior pages) */
+  .page-head{padding-top:clamp(56px,9vw,110px);padding-bottom:clamp(40px,5vw,64px)}
+  .page-head .eyebrow{margin-bottom:30px}
+  .page-head h1{font-family:var(--serif);font-weight:500;color:var(--paper);font-size:clamp(34px,5vw,66px);line-height:1.04;letter-spacing:-0.018em;max-width:18ch}
+  .page-head p{margin-top:26px;max-width:58ch;font-size:clamp(17px,1.6vw,19px);color:var(--text)}
+
+  /* generic section */
+  .block{padding-block:var(--section-y);border-top:1px solid var(--line)}
+  .block.tight{padding-block:clamp(56px,7vw,90px)}
+
+  /* PREMISE */
+  .premise blockquote{font-family:var(--serif);font-weight:400;color:var(--paper);font-size:clamp(24px,3.3vw,40px);line-height:1.28;letter-spacing:-0.01em;max-width:20ch;border:0}
+  .premise .body{margin-top:30px;max-width:54ch;color:var(--text);font-size:18px}
+  .premise .body strong{color:var(--paper);font-weight:600}
+
+  /* section head */
+  .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-bottom:56px;flex-wrap:wrap}
+  .sec-head h2{font-family:var(--serif);font-weight:500;color:var(--paper);font-size:clamp(28px,3.6vw,46px);letter-spacing:-0.01em;max-width:16ch;line-height:1.1}
+  .sec-head .eyebrow{margin-bottom:18px;display:flex}
+
+  /* PRACTICE grid */
+  .grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+  .cell{background:var(--ink);padding:clamp(28px,3.4vw,48px);position:relative;transition:background .4s ease;text-align:left;width:100%}
+  .cell:hover{background:var(--ink-2)}
+  .cell .idx{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--brass);display:block;margin-bottom:26px}
+  .cell h3{font-family:var(--serif);font-weight:500;color:var(--paper);font-size:24px;margin-bottom:14px;letter-spacing:-0.005em}
+  .cell p{font-size:15.5px;color:var(--text);line-height:1.62;max-width:38ch}
+  .cell .more{margin-top:22px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);transition:color .3s}
+  button.cell:hover .more{color:var(--brass-bright)}
+
+  /* practice detail rows (Practice page) */
+  .pr{display:grid;grid-template-columns:auto 1fr;gap:clamp(30px,6vw,80px);padding-block:clamp(40px,5vw,60px);border-top:1px solid var(--line);align-items:start}
+  .pr:last-child{border-bottom:1px solid var(--line)}
+  .pr .pr-idx{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--brass);padding-top:10px}
+  .pr h3{font-family:var(--serif);font-weight:500;color:var(--paper);font-size:clamp(24px,2.8vw,34px);letter-spacing:-0.01em;margin-bottom:18px}
+  .pr p{font-size:16.5px;color:var(--text);max-width:60ch;line-height:1.66}
+  .pr .who{margin-top:18px;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .pr .who b{color:var(--brass);font-weight:500}
+
+  /* METHOD */
+  .method-grid{display:grid;grid-template-columns:0.85fr 1.15fr;gap:clamp(40px,6vw,90px);align-items:start}
+  .method-grid h2{font-family:var(--serif);font-weight:500;color:var(--paper);font-size:clamp(30px,4vw,52px);letter-spacing:-0.015em;line-height:1.05;margin-top:20px}
+  .method-grid .intro{margin-top:24px;color:var(--text);font-size:17px;max-width:36ch}
+  .cadence{display:flex;flex-direction:column}
+  .step{display:grid;grid-template-columns:auto 1fr;gap:26px;padding:28px 0;border-top:1px solid var(--line);align-items:baseline}
+  .step:last-child{border-bottom:1px solid var(--line)}
+  .step .num{font-family:var(--mono);font-size:12px;color:var(--brass);letter-spacing:.12em;padding-top:6px}
+  .step h4{font-family:var(--sans);font-weight:600;color:var(--paper);font-size:15px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:9px}
+  .step p{font-size:15.5px;color:var(--text);max-width:46ch}
+
+  /* PRINCIPALS */
+  .grid-people{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+  .person .portrait{aspect-ratio:4/5;border:1px solid var(--line);position:relative;overflow:hidden;background:linear-gradient(155deg,var(--ink-3),var(--ink-2));display:flex;align-items:center;justify-content:center}
+  .person .portrait .mono-init{font-family:var(--serif);font-size:54px;color:rgba(191,160,106,0.55);font-weight:500}
+  .person .portrait .tag{position:absolute;bottom:0;left:0;right:0;font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;padding:10px 14px;border-top:1px solid var(--line);background:rgba(12,14,19,.5)}
+  .person h3{font-family:var(--serif);font-weight:500;color:var(--paper);font-size:21px;margin-top:20px}
+  .person .role{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);margin-top:7px}
+  .person p{font-size:14.5px;color:var(--text);margin-top:13px;line-height:1.6}
+  .person .note{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:9px}
+  .cadre{margin-top:clamp(56px,7vw,90px);padding-top:clamp(40px,5vw,60px);border-top:1px solid var(--line);display:grid;grid-template-columns:0.8fr 1.2fr;gap:clamp(30px,5vw,70px)}
+  .cadre h2{font-family:var(--serif);font-weight:500;color:var(--paper);font-size:clamp(24px,3vw,36px);letter-spacing:-0.01em}
+  .cadre p{font-size:16.5px;color:var(--text);max-width:54ch;line-height:1.66}
+  .cadre p + p{margin-top:18px}
+
+  /* CLIENTS */
+  .clients-row{display:flex;justify-content:space-between;align-items:center;gap:40px;flex-wrap:wrap}
+  .clients-row .sectors{font-family:var(--serif);color:var(--paper);font-size:clamp(18px,2.1vw,26px);letter-spacing:-0.005em}
+  .clients-row .sectors span{color:var(--muted)}
+  .clients-row .aside{max-width:30ch;font-size:14.5px;color:var(--muted)}
+
+  /* CTA band */
+  .cta{padding-block:var(--section-y);border-top:1px solid var(--line);text-align:center}
+  .cta .eyebrow{margin-bottom:30px;justify-content:center}
+  .cta h2{font-family:var(--serif);font-weight:500;color:var(--paper);font-size:clamp(32px,5vw,64px);letter-spacing:-0.02em;line-height:1.05;max-width:18ch;margin-inline:auto}
+  .cta .btn{margin-top:42px}
+
+  /* ENGAGE page */
+  .engage-grid{display:grid;grid-template-columns:1.1fr 0.9fr;gap:clamp(40px,6vw,90px);align-items:start}
+  .engage-grid .expect{display:flex;flex-direction:column;gap:0}
+  .exp{padding:22px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:22px}
+  .exp:last-child{border-bottom:1px solid var(--line)}
+  .exp .n{font-family:var(--mono);font-size:12px;color:var(--brass);letter-spacing:.12em;padding-top:3px}
+  .exp p{font-size:15.5px;color:var(--text)}
+  .exp b{color:var(--paper);font-weight:600;display:block;margin-bottom:4px;font-family:var(--sans)}
+  .contact-card{background:var(--ink-2);border:1px solid var(--line);padding:clamp(28px,3.5vw,44px)}
+  .contact-card .eyebrow{margin-bottom:22px}
+  .contact-card .addr{font-family:var(--serif);font-size:clamp(20px,2.4vw,28px);color:var(--paper);letter-spacing:-0.01em}
+  .contact-card .sub{margin-top:14px;font-size:15px;color:var(--muted)}
+  .contact-card .btn{margin-top:28px}
+
+  /* FOOTER */
+  footer{border-top:1px solid var(--line);padding-block:54px;position:relative;z-index:1}
+  .foot{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap;align-items:flex-start}
+  .foot .brand b{font-size:15px}
+  .foot-links{display:flex;gap:34px;flex-wrap:wrap}
+  .foot-links button{font-size:13.5px;color:var(--muted);transition:color .3s}
+  .foot-links button:hover{color:var(--paper)}
+  .foot-meta{margin-top:40px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted)}
+
+  /* motion */
+  .reveal{opacity:0;transform:translateY(20px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  @media(max-width:900px){
+    .navlinks{display:none}
+    .method-grid,.engage-grid,.cadre{grid-template-columns:1fr;gap:44px}
+    .grid-people{grid-template-columns:1fr 1fr;gap:26px}
+  }
+  @media(max-width:620px){
+    .grid4{grid-template-columns:1fr}
+    .grid-people{grid-template-columns:1fr}
+    .pr{grid-template-columns:1fr;gap:16px}
+    .exp{grid-template-columns:1fr;gap:6px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{scroll-behavior:auto}
+    .reveal{opacity:1;transform:none;transition:none}
+    .btn:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="atmos" aria-hidden="true"></div>
+
+<header id="hdr">
+  <div class="wrap nav">
+    <button class="brand" data-go="home" aria-label="Sagamore Advisory Group home">
+      <b>SAGAMORE</b><span>ADVISORY&nbsp;GROUP</span>
+    </button>
+    <nav class="navlinks" aria-label="Primary">
+      <button data-go="practice">Practice</button>
+      <button data-go="method">Method</button>
+      <button data-go="principals">Principals</button>
+    </nav>
+    <button class="nav-cta" data-go="engage">Engage</button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ HOME ============ -->
+  <div class="page" data-page="home">
+    <section class="hero">
+      <div class="wrap">
+        <span class="eyebrow reveal">Strategic Counsel · Leadership Under Pressure</span>
+        <h1 class="reveal">Judgment, under pressure, made <em>repeatable</em>.</h1>
+        <p class="lede reveal">We translate the decision-making of former intelligence and special-operations leaders into frameworks the C-suite can run — when information is incomplete, the clock is short, and the cost of being wrong is high.</p>
+        <div class="hero-actions reveal">
+          <button class="btn" data-go="engage">Start a conversation</button>
+          <button class="link-arrow" data-go="method">See how we work&nbsp;→</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="block premise">
+      <div class="wrap">
+        <span class="eyebrow reveal">The Premise</span>
+        <blockquote class="reveal">Most leadership doctrine is written by people who were never tested. Ours isn't.</blockquote>
+        <p class="body reveal">The people who deliver Sagamore engagements spent careers making consequential calls with partial information and no second take. That experience doesn't transfer through war stories. <strong>It transfers through method</strong> — a discipline you can learn, drill, and carry into the next hard decision.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="eyebrow reveal">Practice</span>
+            <h2 class="reveal">Four ways to work with the people you can't hire.</h2>
+          </div>
+          <button class="link-arrow reveal" data-go="practice">All practice areas&nbsp;→</button>
+        </div>
+        <div class="grid4 reveal">
+          <button class="cell" data-go="practice">
+            <span class="idx">01 / Advisory &amp; Coaching</span>
+            <h3>Build the operating instinct</h3>
+            <p>Cohort programs and one-to-one engagements for SVP+ and the C-suite.</p>
+            <span class="more">Learn more →</span>
+          </button>
+          <button class="cell" data-go="practice">
+            <span class="idx">02 / Standing Counsel</span>
+            <h3>A read when you need one</h3>
+            <p>A retainer for the candid calls that don't fit a calendar.</p>
+            <span class="more">Learn more →</span>
+          </button>
+          <button class="cell" data-go="practice">
+            <span class="idx">03 / Briefings &amp; Education</span>
+            <h3>Set the room alight</h3>
+            <p>Keynotes and seminars for companies, universities, and ROTC programs.</p>
+            <span class="more">Learn more →</span>
+          </button>
+          <button class="cell" data-go="practice">
+            <span class="idx">04 / Expeditions</span>
+            <h3>Learn the way operators learn</h3>
+            <p>Multi-day immersives, away from the noise, alongside the cadre.</p>
+            <span class="more">Learn more →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="block tight">
+      <div class="wrap clients-row reveal">
+        <div class="sectors">Private equity <span>·</span> Technology <span>·</span> Biotech <span>·</span> Defense <span>·</span> Family offices</div>
+        <div class="aside">We work with a small number of organizations at a time. Engagements are selective by design.</div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="wrap">
+        <span class="eyebrow reveal">Engage</span>
+        <h2 class="reveal">Some advantages can't be bought off a shelf.</h2>
+        <button class="btn reveal" data-go="engage">Tell us what you're up against</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ PRACTICE ============ -->
+  <div class="page" data-page="practice">
+    <section class="page-head">
+      <div class="wrap">
+        <span class="eyebrow reveal">Practice</span>
+        <h1 class="reveal">Four ways to work with the people you can't hire.</h1>
+        <p class="reveal">Every engagement draws on the same bench of former operators and the same underlying method. The difference is depth, cadence, and setting.</p>
+      </div>
+    </section>
+    <section class="block" style="border-top:none;padding-top:0">
+      <div class="wrap">
+        <div class="pr reveal">
+          <div class="pr-idx">01</div>
+          <div>
+            <h3>Advisory &amp; Coaching</h3>
+            <p>Standing engagements with senior leaders and their teams. We work on decision-making under ambiguity, crisis leadership, influence without authority, and building units that hold their shape when conditions degrade. Delivered as multi-session cohorts or one-to-one, structured around your real situations rather than case studies.</p>
+            <div class="who"><b>For</b> &nbsp;SVP+ · C-suite · high-potential teams</div>
+          </div>
+        </div>
+        <div class="pr reveal">
+          <div class="pr-idx">02</div>
+          <div>
+            <h3>Standing Counsel</h3>
+            <p>A retainer for the calls that don't fit a calendar. When you're staring at a hard situation and want an honest read, you get direct, off-the-record access to a former operator who has made decisions like it under far worse conditions. Fast, candid, and bound by discretion.</p>
+            <div class="who"><b>For</b> &nbsp;Founders · CEOs · boards in motion</div>
+          </div>
+        </div>
+        <div class="pr reveal">
+          <div class="pr-idx">03</div>
+          <div>
+            <h3>Briefings &amp; Education</h3>
+            <p>Keynotes, seminars, and workshops for corporate audiences, universities, and ROTC and service programs. The same principles that anchor our advisory work, delivered to a room — and built to leave people with something they can use on Monday, not just a story they enjoyed.</p>
+            <div class="who"><b>For</b> &nbsp;Offsites · leadership programs · campuses</div>
+          </div>
+        </div>
+        <div class="pr reveal">
+          <div class="pr-idx">04</div>
+          <div>
+            <h3>Expeditions</h3>
+            <p>Multi-day immersives in demanding settings — backcountry, blue water, high country — where leaders work shoulder-to-shoulder with the cadre and learn the way operators actually learn: by doing hard things together, then debriefing them honestly. Small groups, high trust, lasting relationships.</p>
+            <div class="who"><b>For</b> &nbsp;Leadership teams · alumni cohorts · invited principals</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cta">
+      <div class="wrap">
+        <span class="eyebrow reveal">Engage</span>
+        <h2 class="reveal">Not sure which fits? Start with a conversation.</h2>
+        <button class="btn reveal" data-go="engage">Get in touch</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ METHOD ============ -->
+  <div class="page" data-page="method">
+    <section class="page-head">
+      <div class="wrap">
+        <span class="eyebrow reveal">The Method</span>
+        <h1 class="reveal">The Sagamore Cadence.</h1>
+        <p class="reveal">One operating loop runs through everything we do — the discipline behind an intelligence cycle or a mission profile, adapted for the decisions you actually face. It's learnable, it's repeatable, and it gets sharper every time you run it.</p>
+      </div>
+    </section>
+    <section class="block" style="border-top:none;padding-top:0">
+      <div class="wrap method-grid">
+        <div>
+          <span class="eyebrow reveal">Four movements</span>
+          <h2 class="reveal">Run the loop. Then run it again.</h2>
+          <p class="intro reveal">The power isn't in any single step — it's in the cadence. Teams that internalize it stop reacting and start operating.</p>
+        </div>
+        <div class="cadence">
+          <div class="step reveal"><span class="num">01</span><div><h4>Assess</h4><p>Get an honest picture before you act. Separate what you know from what you only assume, and name the gaps out loud.</p></div></div>
+          <div class="step reveal"><span class="num">02</span><div><h4>Decide</h4><p>Commit under uncertainty. Calibrate the risk deliberately instead of letting indecision make the call for you.</p></div></div>
+          <div class="step reveal"><span class="num">03</span><div><h4>Execute</h4><p>Move with precision — and adapt the moment the plan meets reality, without losing the intent behind it.</p></div></div>
+          <div class="step reveal"><span class="num">04</span><div><h4>Debrief</h4><p>Nameless, rankless review. Take the lesson, leave the ego, and feed what you learned straight back into the next assessment.</p></div></div>
+        </div>
+      </div>
+    </section>
+    <section class="block premise">
+      <div class="wrap">
+        <span class="eyebrow reveal">Why it holds</span>
+        <blockquote class="reveal">The debrief is the engine. Most organizations skip it. That's the edge.</blockquote>
+        <p class="body reveal">In the environments our operators came from, a missed lesson could cost everything — so the after-action review became non-negotiable, blameless, and ruthless about the truth. <strong>We install that same culture in your team</strong>, and it compounds.</p>
+      </div>
+    </section>
+    <section class="cta">
+      <div class="wrap">
+        <span class="eyebrow reveal">Engage</span>
+        <h2 class="reveal">See the cadence run inside your team.</h2>
+        <button class="btn reveal" data-go="engage">Start a conversation</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ PRINCIPALS ============ -->
+  <div class="page" data-page="principals">
+    <section class="page-head">
+      <div class="wrap">
+        <span class="eyebrow reveal">Principals</span>
+        <h1 class="reveal">Operators, not theorists.</h1>
+        <p class="reveal">The people behind Sagamore spent their careers where the stakes were real. They deliver the work themselves.</p>
+      </div>
+    </section>
+    <section class="block" style="border-top:none;padding-top:0">
+      <div class="wrap">
+        <div class="grid-people">
+          <article class="person reveal">
+            <div class="portrait"><span class="mono-init">T</span><span class="tag">Photograph — placeholder</span></div>
+            <h3>Tanner</h3>
+            <div class="role">Co-Founder &amp; CEO</div>
+            <p>Former Central Intelligence Agency. Two decades operating where decisions carried real and lasting consequence.</p>
+            <p class="note">Bio pending prepublication review.</p>
+          </article>
+          <article class="person reveal">
+            <div class="portrait"><span class="mono-init">R</span><span class="tag">Photograph — placeholder</span></div>
+            <h3>Rob</h3>
+            <div class="role">Co-Founder</div>
+            <p>Former military-intelligence officer and finance executive (Wells Fargo). Bridges operational tradecraft and capital-markets fluency.</p>
+          </article>
+          <article class="person reveal">
+            <div class="portrait"><span class="mono-init">J</span><span class="tag">Photograph — placeholder</span></div>
+            <h3>John</h3>
+            <div class="role">Co-Founder &amp; COO</div>
+            <p>Leads operations, growth, and client engagement. Enterprise program management and management consulting (McKesson, KPMG).</p>
+          </article>
+        </div>
+        <div class="cadre reveal">
+          <h2>The Cadre</h2>
+          <div>
+            <p>Beyond the principals, Sagamore fields a vetted bench of former CIA, JSOC, special-operations, and military-intelligence professionals — matched to each engagement by domain, temperament, and the problem in front of you.</p>
+            <p>We keep the roster deliberately small and personally known. Every operator who carries the Sagamore name has been vouched for by someone who has worked beside them when it counted.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cta">
+      <div class="wrap">
+        <span class="eyebrow reveal">Engage</span>
+        <h2 class="reveal">Work with the people you can't hire.</h2>
+        <button class="btn reveal" data-go="engage">Get in touch</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ ENGAGE ============ -->
+  <div class="page" data-page="engage">
+    <section class="page-head">
+      <div class="wrap">
+        <span class="eyebrow reveal">Engage</span>
+        <h1 class="reveal">Tell us what you're up against.</h1>
+        <p class="reveal">We take on a limited number of engagements at a time. The first conversation is a candid read on whether we're the right fit — no pitch, no pressure.</p>
+      </div>
+    </section>
+    <section class="block" style="border-top:none;padding-top:0">
+      <div class="wrap engage-grid">
+        <div class="expect">
+          <div class="exp reveal"><span class="n">01</span><p><b>Reach out</b>Send a short note on the situation and what you're trying to change. Discretion is assumed from the first message.</p></div>
+          <div class="exp reveal"><span class="n">02</span><p><b>A candid conversation</b>A 45-minute call with a principal to pressure-test the fit and the problem. You'll get a straight answer either way.</p></div>
+          <div class="exp reveal"><span class="n">03</span><p><b>A scoped proposal</b>If it's a fit, we design the engagement — format, cadence, and the right operators for your situation.</p></div>
+        </div>
+        <aside class="contact-card reveal">
+          <span class="eyebrow">Direct line</span>
+          <div class="addr">engage@sagamoreadvisorygroup.com</div>
+          <div class="sub">Replace with your preferred inbox or a Wix contact form when the site goes live.</div>
+          <a class="btn" href="mailto:engage@sagamoreadvisorygroup.com">Write to us</a>
+        </aside>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <button class="brand" data-go="home"><b>SAGAMORE</b><span style="font-family:var(--mono);font-size:9.5px;letter-spacing:.34em;color:var(--muted);margin-top:5px;display:block">ADVISORY&nbsp;GROUP</span></button>
+      <nav class="foot-links" aria-label="Footer">
+        <button data-go="home">Home</button>
+        <button data-go="practice">Practice</button>
+        <button data-go="method">Method</button>
+        <button data-go="principals">Principals</button>
+        <button data-go="engage">Engage</button>
+      </nav>
+    </div>
+    <div class="foot-meta">
+      <span>© 2026 Sagamore Advisory Group</span>
+      <span>40.8849° N&nbsp;&nbsp;73.5021° W — Sagamore Hill</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const hdr=document.getElementById('hdr');
+  const onScroll=()=>hdr.classList.toggle('scrolled',window.scrollY>20);
+  onScroll();window.addEventListener('scroll',onScroll,{passive:true});
+
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pages=document.querySelectorAll('.page');
+  const navBtns=document.querySelectorAll('.navlinks button');
+
+  function playReveals(page){
+    const items=page.querySelectorAll('.reveal');
+    items.forEach((el)=>el.classList.remove('in'));
+    if(reduce){items.forEach(el=>el.classList.add('in'));return;}
+    // group stagger by shared parent so columns animate together
+    requestAnimationFrame(()=>{
+      items.forEach((el)=>{
+        const sibs=[...el.parentElement.querySelectorAll(':scope > .reveal')];
+        const i=Math.max(0,sibs.indexOf(el));
+        el.style.transitionDelay=(i*85)+'ms';
+        el.classList.add('in');
+      });
+    });
+  }
+
+  function go(name,push){
+    const target=[...pages].find(p=>p.dataset.page===name)||pages[0];
+    pages.forEach(p=>p.classList.remove('active'));
+    target.classList.add('active');
+    navBtns.forEach(b=>b.classList.toggle('active',b.dataset.go===name));
+    window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+    if(push!==false) history.replaceState({},'',name==='home'?'#':'#'+name);
+    playReveals(target);
+  }
+
+  document.querySelectorAll('[data-go]').forEach(el=>{
+    el.addEventListener('click',()=>go(el.dataset.go));
+  });
+  window.addEventListener('popstate',()=>go((location.hash||'#').slice(1)||'home',false));
+
+  // initial
+  go((location.hash||'#').slice(1)||'home',false);
+</script>
+</body>
+</html>
